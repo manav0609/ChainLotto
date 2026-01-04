@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Register - Chain Lotto{% endblock %}
+
+{% block content %}
+
+<style>
+  .register-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    padding: 35px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.15);
+  }
+
+  .register-title {
+    color: #00eaff;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+  }
+
+  .form-control {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #eaf6ff;
+    border-radius: 10px;
+  }
+
+  .form-control::placeholder {
+    color: #bcd9ff;
+  }
+
+  .btn-register {
+    background: linear-gradient(90deg, #00eaff, #0077ff);
+    border: none;
+    font-weight: 600;
+    color: #001424;
+    padding: 10px 35px;
+    border-radius: 8px;
+    transition: 0.3s;
+  }
+
+  .btn-register:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+</style>
+
+<div class="col-md-8 col-lg-6 mx-auto register-box">
+
+  <h2 class="text-center register-title mb-4">
+    <i class="fa-solid fa-user-plus me-2"></i> Create an Account
+  </h2>
+
+  <!-- Django Flash Messages -->
+  {% if messages %}
+  <div class="mb-3">
+    {% for message in messages %}
+      <div class="alert
+                  {% if message.tags == 'error' %}alert-danger
+                  {% elif message.tags == 'success' %}alert-success
+                  {% elif message.tags == 'warning' %}alert-warning
+                  {% else %}alert-info{% endif %}
+                  alert-dismissible fade show shadow-sm" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Register Form -->
+  <form action="{% url 'user_registration' %}" method="post">
+    {% csrf_token %}
+
+    <div class="row g-3">
+
+      <div class="col-md-6">
+        <input type="text" name="first_name" class="form-control" placeholder="First Name" required>
+      </div>
+
+      <div class="col-md-6">
+        <input type="text" name="last_name" class="form-control" placeholder="Last Name" required>
+      </div>
+
+      <div class="col-md-6">
+        <input type="text" name="username" class="form-control" placeholder="Username" required>
+      </div>
+
+      <div class="col-md-6">
+        <input type="email" name="email" class="form-control" placeholder="Email Address" required>
+      </div>
+
+      <div class="col-md-6">
+        <input type="password" name="password" class="form-control" placeholder="Password" required>
+      </div>
+
+      <div class="col-md-6">
+        <input type="password" name="confirm_password" class="form-control" placeholder="Confirm Password" required>
+      </div>
+
+    </div>
+
+    <div class="text-center mt-4">
+      <button type="submit" class="btn-register">
+        <i class="fas fa-user-plus me-2"></i> Register
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Smart Contract Management - Chain Lotto{% endblock %}
+{% block heading %}Smart Contract Management{% endblock %}
+
+{% block content %}
+
+<style>
+  .contract-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      padding: 25px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.12);
+      color: #dff8ff;
+  }
+
+  table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      margin-top: 15px;
+  }
+
+  thead th {
+      background: rgba(0, 255, 255, 0.18);
+      color: #00eaff;
+      padding: 12px;
+      font-weight: 600;
+      text-align: center;
+      border-radius: 8px;
+  }
+
+  tbody tr {
+      background: rgba(255, 255, 255, 0.07);
+      transition: 0.3s;
+  }
+
+  tbody tr:hover {
+      background: rgba(0, 255, 255, 0.12);
+      transform: translateY(-3px);
+  }
+
+  tbody td {
+      padding: 12px;
+      text-align: center;
+      color: #e6f9ff;
+  }
+
+  /* Contract status */
+  .badge-active {
+      background: rgba(0, 255, 150, 0.3);
+      color: #00ffae;
+      padding: 6px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+  }
+
+  .badge-inactive {
+      background: rgba(255, 80, 80, 0.3);
+      color: #ff9a9a;
+      padding: 6px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+  }
+
+</style>
+
+<div class="contract-box">
+
+    <h3 class="text-info fw-bold mb-3">
+      <i class="fa-brands fa-ethereum me-2"></i> Smart Contract Management
+    </h3>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Contract Address</th>
+                <th>Network</th>
+                <th>ABI Version</th>
+                <th>Deployed By</th>
+                <th>Deployed At</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for contract in contracts %}
+            <tr>
+                <td>{{ contract.name }}</td>
+                <td>{{ contract.contract_address }}</td>
+                <td>{{ contract.network }}</td>
+                <td>{{ contract.abi_version }}</td>
+                <td>{{ contract.deployed_by }}</td>
+                <td>{{ contract.deployed_at }}</td>
+
+                <td>
+                    {% if contract.is_active %}
+                        <span class="badge-active">ACTIVE</span>
+                    {% else %}
+                        <span class="badge-inactive">INACTIVE</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+      </table>
+    </div>
+
+</div>
+
+{% endblock %}

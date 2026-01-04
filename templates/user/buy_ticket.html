@@ -1,0 +1,139 @@
+{% extends 'user/userbase.html' %}
+{% block title %}Buy Ticket - Chain Lotto{% endblock %}
+{% block page_heading %}Buy Ticket{% endblock %}
+
+{% block content %}
+
+<style>
+  .ticket-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    padding: 35px;
+    backdrop-filter: blur(12px);
+    color: #eaf6ff;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+    text-align: center;
+  }
+
+  .ticket-title {
+    color: #00eaff;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+  }
+
+  .ticket-info {
+    font-size: 1.1rem;
+    margin-top: 15px;
+  }
+
+  .ticket-info span {
+    color: #00eaff;
+    font-weight: 600;
+  }
+
+  .btn-buy {
+    background: linear-gradient(90deg, #00eaff, #007bff);
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    color: #001425;
+    font-weight: 700;
+    margin-top: 20px;
+    width: 100%;
+    transition: 0.3s;
+  }
+
+  .btn-buy:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+
+  .note {
+    color: #b7d9ff;
+    font-size: 0.95rem;
+    margin-top: 10px;
+  }
+</style>
+
+
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+
+    <div class="ticket-box">
+
+      <h2 class="ticket-title mb-3">
+        🎟️ {{ lottery.title }}
+      </h2>
+
+      <p class="ticket-info">
+        <b>Ticket Price:</b> <span>{{ lottery.ticket_price }} ETH</span>
+      </p>
+
+      <button onclick="payAndBuy()" class="btn-buy">
+        <i class="fa-brands fa-ethereum me-2"></i> Pay & Buy Ticket
+      </button>
+
+      <p class="note">Your MetaMask wallet will open for confirmation.</p>
+
+    </div>
+
+  </div>
+</div>
+
+
+<!-- JS: MetaMask Payment + Submit Django Form -->
+<script>
+async function payAndBuy() {
+    if (!window.ethereum) {
+        alert("MetaMask not installed");
+        return;
+    }
+
+    // Request account access
+    const accounts = await ethereum.request({
+        method: "eth_requestAccounts"
+    });
+
+    const from = accounts[0];
+
+    // ETH → WEI conversion safely
+    const ethStr = "{{ lottery.ticket_price }}";
+    const [intPart, decPart = ""] = ethStr.split(".");
+    const weiStr = intPart + decPart.padEnd(18, "0");
+    const weiHex = BigInt(weiStr).toString(16);
+
+    const txParams = {
+        from: from,
+        to: "{{ admin_address }}",
+        value: "0x" + weiHex
+    };
+
+    try {
+        await ethereum.request({
+            method: "eth_sendTransaction",
+            params: [txParams]
+        });
+
+        // Submit backend POST after successful payment
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "";
+
+        const csrf = document.createElement("input");
+        csrf.type = "hidden";
+        csrf.name = "csrfmiddlewaretoken";
+        csrf.value = "{{ csrf_token }}";
+
+        form.appendChild(csrf);
+        document.body.appendChild(form);
+        form.submit();
+
+    } catch (err) {
+        console.error(err);
+        alert("Transaction cancelled or failed");
+    }
+}
+</script>
+
+{% endblock %}

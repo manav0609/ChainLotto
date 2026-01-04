@@ -1,0 +1,120 @@
+{% extends 'user/userbase.html' %}
+{% block title %}Connect Wallet - Chain Lotto{% endblock %}
+{% block page_heading %}Connect MetaMask{% endblock %}
+
+{% block content %}
+
+<style>
+  .wallet-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    padding: 35px;
+    backdrop-filter: blur(12px);
+    color: #eaf6ff;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.15);
+    text-align: center;
+  }
+
+  .wallet-title {
+    color: #00eaff;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+  }
+
+  .btn-wallet {
+    background: linear-gradient(90deg, #00eaff, #0066ff);
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    color: #001425;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  .btn-wallet:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+
+  .wallet-info {
+    font-size: 1.1rem;
+    margin-top: 20px;
+    text-align: left;
+  }
+
+  .wallet-info span {
+    color: #00eaff;
+    font-weight: 600;
+  }
+</style>
+
+
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+
+    <div class="wallet-box">
+
+      <h2 class="wallet-title mb-3">
+        <i class="fa-solid fa-wallet me-2"></i> Connect Your Wallet
+      </h2>
+
+      <p class="mb-4 text-light">
+        Connect your MetaMask wallet to start participating in lotteries.
+      </p>
+
+      <button onclick="connectWallet()" class="btn-wallet">
+        <i class="fa-brands fa-ethereum me-2"></i> Connect MetaMask
+      </button>
+
+      <div class="wallet-info mt-4">
+        <p><b>Wallet Address:</b> <span id="wallet">--</span></p>
+        <p><b>Balance:</b> <span id="balance">0.0000</span> ETH</p>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+
+<!-- CONNECT METAMASK SCRIPT -->
+<script>
+  async function connectWallet() {
+      if (typeof window.ethereum === "undefined") {
+          alert("MetaMask not installed");
+          return;
+      }
+
+      // Request account access
+      const accounts = await ethereum.request({
+          method: "eth_requestAccounts"
+      });
+
+      const wallet = accounts[0];
+      document.getElementById("wallet").innerText = wallet;
+
+      // Get balance (HEX → BigInt → ETH)
+      const balanceHex = await ethereum.request({
+          method: "eth_getBalance",
+          params: [wallet, "latest"]
+      });
+
+      const balanceWei = BigInt(balanceHex);
+      const balanceEth = Number(balanceWei) / 1e18;
+
+      document.getElementById("balance").innerText = balanceEth.toFixed(4);
+
+      // Save wallet to backend
+      await fetch("/Users/save-wallet/", {
+          method: "POST",
+          headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": "{{ csrf_token }}"
+          },
+          body: JSON.stringify({ wallet })
+      });
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Login - Chain Lotto{% endblock %}
+
+{% block content %}
+
+<style>
+  .login-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    padding: 35px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.15);
+  }
+
+  .login-title {
+    color: #00eaff;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+  }
+
+  .form-control {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #eaf6ff;
+    border-radius: 10px;
+  }
+
+  .form-control::placeholder {
+    color: #bcd9ff;
+  }
+
+  .btn-login {
+    background: linear-gradient(90deg, #00eaff, #0077ff);
+    border: none;
+    font-weight: 600;
+    color: #001424;
+    padding: 10px 35px;
+    border-radius: 8px;
+    transition: 0.3s;
+  }
+
+  .btn-login:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+</style>
+
+<div class="col-md-6 col-lg-4 mx-auto login-box">
+
+  <h2 class="text-center login-title mb-4">
+    <i class="fa-solid fa-circle-user me-2"></i> Login
+  </h2>
+
+  <!-- Django Messages -->
+  {% if messages %}
+  <div class="mb-3">
+    {% for message in messages %}
+      <div class="alert
+                  {% if message.tags == 'error' %}alert-danger
+                  {% elif message.tags == 'success' %}alert-success
+                  {% elif message.tags == 'warning' %}alert-warning
+                  {% else %}alert-info{% endif %}
+                  alert-dismissible fade show shadow-sm" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form action="{% url 'user_login' %}" method="post">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <input type="text" name="username" class="form-control" placeholder="Enter Username" required>
+    </div>
+
+    <div class="mb-3">
+      <input type="password" name="password" class="form-control" placeholder="Enter Password" required>
+    </div>
+
+    <div class="text-center">
+      <button type="submit" class="btn-login">
+        <i class="fas fa-sign-in-alt me-2"></i> Login
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+{% endblock %}

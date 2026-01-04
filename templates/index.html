@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Home - ChainLotto{% endblock %}
+
+{% block content %}
+
+<style>
+  .glow-text {
+    color: #00eaff;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.7), 0 0 20px rgba(0, 255, 255, 0.5);
+  }
+
+  .lottery-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 25px;
+    backdrop-filter: blur(10px);
+    transition: 0.3s;
+  }
+
+  .lottery-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.25);
+  }
+
+  .big-number {
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #00eaff;
+  }
+</style>
+
+<div class="text-center mb-5">
+  <h1 class="display-4 fw-bold glow-text">🎲 Welcome to ChainLotto</h1>
+  <p class="lead text-light">Play. Win. Repeat. A decentralized lottery experience.</p>
+
+  <a href="#" class="btn btn-neon btn-lg mt-3">
+    <i class="fa-solid fa-ticket me-2"></i> Play Now
+  </a>
+</div>
+
+<!-- Lottery Stats -->
+<div class="row g-4">
+
+  <div class="col-md-4">
+    <div class="lottery-card text-center">
+      <i class="fa-solid fa-trophy fa-2x mb-2 text-warning"></i>
+      <h5 class="fw-bold text-white">Current Jackpot</h5>
+      <div class="big-number">$43020</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="lottery-card text-center">
+      <i class="fa-solid fa-hourglass-half fa-2x mb-2 text-info"></i>
+      <h5 class="fw-bold text-white">Next Draw</h5>
+      <div class="big-number">04:03:20</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="lottery-card text-center">
+      <i class="fa-solid fa-users fa-2x mb-2 text-light"></i>
+      <h5 class="fw-bold text-white">Total Players</h5>
+      <div class="big-number">432</div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Admin – User Management{% endblock %}
+{% block heading %}User Management{% endblock %}
+
+{% block content %}
+
+<style>
+  .admin-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-radius: 15px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.15);
+    padding: 0;
+  }
+
+  .admin-card-header {
+    background: rgba(0, 255, 255, 0.2);
+    color: #00eaff;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+    border-bottom: 1px solid rgba(0, 255, 255, 0.25);
+    padding: 15px 20px;
+    border-radius: 15px 15px 0 0;
+  }
+
+  .admin-card-header h4 {
+    font-weight: 700;
+  }
+
+  .btn-add-user {
+    background: linear-gradient(90deg, #00eaff, #007bff);
+    border: none;
+    color: #001726;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    transition: 0.2s;
+  }
+
+  .btn-add-user:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    width: 100%;
+  }
+
+  thead th {
+    background: rgba(0, 255, 255, 0.15);
+    color: #00eaff;
+    padding: 12px;
+    text-align: center;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+
+  tbody tr {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    transition: 0.3s;
+  }
+
+  tbody tr:hover {
+    background: rgba(0, 255, 255, 0.1);
+    transform: translateY(-3px);
+  }
+
+  tbody td {
+    padding: 12px;
+    text-align: center;
+    color: #e6f4ff;
+  }
+
+  .btn-action {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    border: none;
+    transition: 0.2s;
+  }
+
+  .btn-action:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+
+  .no-users {
+    color: #9bc7ff;
+    padding: 20px 0;
+    text-align: center;
+  }
+</style>
+
+
+<div class="admin-card">
+
+  <!-- Header -->
+  <div class="admin-card-header d-flex justify-content-between align-items-center">
+    <h4><i class="fas fa-users-cog me-2"></i> User Management</h4>
+
+    <a href="#" class="btn-add-user">
+      <i class="fas fa-user-plus me-1"></i> Add User
+    </a>
+  </div>
+
+  <!-- Table -->
+  <div class="p-3">
+    <div class="table-responsive">
+
+      {% if users %}
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              {% if user.is_active %}
+                <span class="badge bg-success">Active</span>
+              {% else %}
+                <span class="badge bg-danger">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <a
+                href="{% url 'admin_update_userstatus' user.id %}"
+                class="btn-action {% if user.is_active %}btn-danger{% else %}btn-success{% endif %}"
+              >
+                {% if user.is_active %}
+                  <i class="fas fa-user-slash"></i> Deactivate
+                {% else %}
+                  <i class="fas fa-user-check"></i> Activate
+                {% endif %}
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+
+      </table>
+      {% else %}
+        <p class="no-users">No users found.</p>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

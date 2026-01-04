@@ -1,0 +1,117 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Audit Logs - Chain Lotto{% endblock %}
+{% block heading %}Audit Logs{% endblock %}
+
+{% block content %}
+
+<style>
+  .audit-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    padding: 25px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+    color: #dff6ff;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    margin-top: 20px;
+  }
+
+  thead th {
+    background: rgba(0, 255, 255, 0.15);
+    color: #00eaff;
+    padding: 12px;
+    text-align: center;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    background: rgba(255, 255, 255, 0.05);
+    transition: 0.3s;
+    border-radius: 10px;
+  }
+
+  tbody tr:hover {
+    background: rgba(0, 255, 255, 0.1);
+    transform: translateY(-3px);
+  }
+
+  tbody td {
+    padding: 12px;
+    text-align: center;
+    color: #e8f8ff;
+  }
+
+  /* Color for action types */
+  .log-action-info {
+    color: #00eaff;
+    font-weight: 600;
+  }
+
+  .log-action-warning {
+    color: #ffcc00;
+    font-weight: 600;
+  }
+
+  .log-action-critical {
+    color: #ff6b6b;
+    font-weight: 700;
+  }
+</style>
+
+
+<div class="audit-box">
+
+  <h3 class="text-info fw-bold mb-3">
+    <i class="fa-solid fa-shield-halved me-2"></i> Admin Audit Logs
+  </h3>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Admin</th>
+          <th>Action</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.timestamp }}</td>
+          <td>{{ log.admin }}</td>
+
+          <td>
+            {% if log.get_action_display == "INFO" %}
+              <span class="log-action-info">{{ log.get_action_display }}</span>
+
+            {% elif log.get_action_display == "WARNING" %}
+              <span class="log-action-warning">{{ log.get_action_display }}</span>
+
+            {% elif log.get_action_display == "CRITICAL" %}
+              <span class="log-action-critical">{{ log.get_action_display }}</span>
+
+            {% else %}
+              {{ log.get_action_display }}
+            {% endif %}
+          </td>
+
+          <td>{{ log.description }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}

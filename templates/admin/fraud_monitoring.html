@@ -1,0 +1,204 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Fraud Monitoring - Chain Lotto{% endblock %}
+{% block heading %}Fraud Monitoring{% endblock %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  .fraud-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    padding: 25px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.12);
+    color: #dff8ff;
+    margin-bottom: 30px;
+  }
+
+  .warning-text {
+    color: #ff6b6b;
+    font-weight: 700;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    margin-top: 15px;
+  }
+
+  thead th {
+    background: rgba(255, 70, 70, 0.20);
+    color: #ff8080;
+    padding: 12px;
+    text-align: center;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    background: rgba(255, 255, 255, 0.05);
+    transition: 0.3s;
+  }
+
+  tbody tr:hover {
+    background: rgba(255, 70, 70, 0.15);
+    transform: translateY(-3px);
+  }
+
+  tbody td {
+    padding: 10px;
+    text-align: center;
+    color: #e6f8ff;
+  }
+
+  .chart-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 100, 100, 0.25);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    margin-bottom: 25px;
+    box-shadow: 0 0 18px rgba(255, 80, 80, 0.2);
+  }
+</style>
+
+
+<!-- ==================== TICKET ABUSE PANEL ==================== -->
+<div class="fraud-box">
+  <h3 class="text-warning fw-bold mb-3">
+    <i class="fa-solid fa-user-secret me-2"></i> Users with High Ticket Purchases
+  </h3>
+
+  {% if ticket_abuse %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Lottery ID</th>
+            <th>Tickets Bought</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for entry in ticket_abuse %}
+          <tr>
+            <td>{{ entry.owner }}</td>
+            <td>{{ entry.lottery }}</td>
+            <td>{{ entry.ticket_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="warning-text">No suspicious ticket activity detected.</p>
+  {% endif %}
+</div>
+
+
+
+<!-- ==================== VISUALIZATION #1 ==================== -->
+{% if ticket_abuse %}
+<div class="chart-box">
+  <h5 class="text-info"><i class="fa-solid fa-chart-column me-2"></i> Suspicious Ticket Purchases</h5>
+  <canvas id="ticketAbuseChart"></canvas>
+</div>
+{% endif %}
+
+
+
+<!-- ==================== WALLET ABUSE PANEL ==================== -->
+<div class="fraud-box">
+  <h3 class="text-warning fw-bold mb-3">
+    <i class="fa-solid fa-wallet me-2"></i> Shared Wallet Usage
+  </h3>
+
+  {% if wallet_abuse %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Wallet</th>
+            <th>User Count</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for entry in wallet_abuse %}
+          <tr>
+            <td>{{ entry.wallet_address }}</td>
+            <td>{{ entry.user_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="warning-text">No multi-user wallet usage detected.</p>
+  {% endif %}
+</div>
+
+
+
+<!-- ==================== VISUALIZATION #2 ==================== -->
+{% if wallet_abuse %}
+<div class="chart-box">
+  <h5 class="text-info"><i class="fa-solid fa-chart-pie me-2"></i> Wallet Misuse Distribution</h5>
+  <canvas id="walletAbuseChart"></canvas>
+</div>
+{% endif %}
+
+
+
+<!-- ==================== JS: Generate Charts ==================== -->
+<script>
+{% if ticket_abuse %}
+  const ticketLabels = [{% for entry in ticket_abuse %}"User {{ entry.owner }}",{% endfor %}];
+  const ticketCounts = [{% for entry in ticket_abuse %}{{ entry.ticket_count }},{% endfor %}];
+
+  new Chart(document.getElementById("ticketAbuseChart"), {
+    type: "bar",
+    data: {
+      labels: ticketLabels,
+      datasets: [{
+        label: "Tickets Bought",
+        data: ticketCounts,
+        backgroundColor: "rgba(255, 99, 99, 0.5)",
+        borderColor: "#ff6b6b",
+        borderWidth: 2
+      }]
+    },
+    options: { responsive: true }
+  });
+{% endif %}
+
+
+{% if wallet_abuse %}
+  const walletLabels = [{% for entry in wallet_abuse %}"{{ entry.wallet_address }}",{% endfor %}];
+  const walletCounts = [{% for entry in wallet_abuse %}{{ entry.user_count }},{% endfor %}];
+
+  new Chart(document.getElementById("walletAbuseChart"), {
+    type: "pie",
+    data: {
+      labels: walletLabels,
+      datasets: [{
+        data: walletCounts,
+        backgroundColor: [
+          "rgba(255,0,0,0.6)",
+          "rgba(255,120,0,0.6)",
+          "rgba(255,50,150,0.6)",
+          "rgba(255,180,0,0.6)"
+        ]
+      }]
+    },
+    options: { responsive: true }
+  });
+{% endif %}
+</script>
+
+{% endblock %}

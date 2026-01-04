@@ -1,0 +1,196 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Manage Lotteries - Chain Lotto{% endblock %}
+{% block heading %}Manage Lottery Rounds{% endblock %}
+
+{% block content %}
+
+<style>
+  .lottery-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    padding: 25px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+    margin-top: 15px;
+  }
+
+  thead th {
+    background: rgba(0, 255, 255, 0.15);
+    color: #00eaff;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    background: rgba(255, 255, 255, 0.05);
+    transition: 0.3s;
+  }
+
+  tbody tr:hover {
+    background: rgba(0, 255, 255, 0.1);
+    transform: translateY(-3px);
+  }
+
+  tbody td {
+    padding: 12px;
+    color: #e7faff;
+    text-align: center;
+  }
+
+  /* Status colors */
+  .status-upcoming {
+    color: #ffcc00;
+    font-weight: 700;
+  }
+
+  .status-active {
+    color: #00ffbf;
+    font-weight: 700;
+  }
+
+  .status-closed {
+    color: #ff6b6b;
+    font-weight: 700;
+  }
+
+  /* Action buttons */
+  .btn-action {
+    margin: 2px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: 0.2s;
+  }
+
+  .btn-action:hover {
+    transform: scale(1.05);
+    opacity: 0.85;
+  }
+
+  .btn-view { background: rgba(0, 200, 255, 0.25); color: #00eaff; }
+  .btn-delete { background: rgba(255, 0, 0, 0.3); color: #ffb3b3; }
+  .btn-start { background: rgba(0, 255, 120, 0.3); color: #00ff9d; }
+  .btn-close { background: rgba(255, 180, 0, 0.3); color: #ffd27a; }
+  .btn-winner { background: rgba(255, 70, 150, 0.3); color: #ff88c8; }
+  .btn-distribute { background: rgba(80, 255, 200, 0.3); color: #00ffc2; }
+
+</style>
+
+
+<div class="lottery-box">
+
+  <h3 class="text-info fw-bold mb-3">
+    <i class="fa-solid fa-dice me-2"></i> Manage Lottery Rounds
+  </h3>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Ticket Price</th>
+          <th>Max Tickets</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for lottery in lotteries %}
+        <tr>
+          <td>{{ lottery.title }}</td>
+          <td>{{ lottery.ticket_price }} ETH</td>
+          <td>{{ lottery.max_tickets }}</td>
+
+          <td>
+            {% if lottery.status == "UPCOMING" %}
+              <span class="status-upcoming">UPCOMING</span>
+
+            {% elif lottery.status == "ACTIVE" %}
+              <span class="status-active">ACTIVE</span>
+
+            {% elif lottery.status == "CLOSED" %}
+              <span class="status-closed">CLOSED</span>
+
+            {% else %}
+              {{ lottery.status }}
+            {% endif %}
+          </td>
+
+          <td>
+
+            <!-- Tickets -->
+            <a href="{% url 'view_lottery_tickets' lottery.id %}" class="btn-action btn-view">
+              Tickets
+            </a>
+
+            <!-- Delete -->
+            {% if lottery.status != "ACTIVE" %}
+            <a href="{% url 'delete_lottery' lottery.id %}" class="btn-action btn-delete">
+              Delete
+            </a>
+            {% endif %}
+
+            <!-- Start Lottery -->
+            {% if lottery.status == "UPCOMING" %}
+            <a href="{% url 'update_lottery_status' lottery.id 'ACTIVE' %}" class="btn-action btn-start">
+              Start
+            </a>
+            {% endif %}
+
+            <!-- Close Lottery -->
+            {% if lottery.status == "ACTIVE" %}
+            <a href="{% url 'update_lottery_status' lottery.id 'CLOSED' %}" class="btn-action btn-close">
+              Close
+            </a>
+            {% endif %}
+
+            <!-- Pick Winner -->
+            {% if lottery.status == "CLOSED" and not lottery.winner_ticket %}
+            <a href="{% url 'trigger_winner' lottery.id %}" class="btn-action btn-winner">
+              Pick Winner
+            </a>
+            {% endif %}
+
+            <!-- Winner Display -->
+            {% if lottery.winner_ticket %}
+            <span class="text-info fw-bold">
+              Winner: #{{ lottery.winner_ticket.token_id }}
+            </span>
+            {% endif %}
+
+            <!-- Distribute Prize -->
+            {% if lottery.winner_ticket and not lottery.prize_distributed %}
+            <a href="{% url 'distribute_prize' lottery.id %}" class="btn-action btn-distribute">
+              Distribute Prize
+            </a>
+            {% endif %}
+
+            {% if lottery.prize_distributed %}
+            <span class="text-success fw-bold">✔ Prize Paid</span>
+            {% endif %}
+          </td>
+
+        </tr>
+        {% endfor %}
+
+      </tbody>
+
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}

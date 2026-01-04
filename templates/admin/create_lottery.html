@@ -1,0 +1,105 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Create Lottery - Chain Lotto{% endblock %}
+{% block heading %}Create Lottery{% endblock %}
+
+{% block content %}
+
+<style>
+    .lottery-form-box {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(0, 255, 255, 0.2);
+        border-radius: 15px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.15);
+        color: #e6f4ff;
+        max-width: 750px;
+        margin: auto;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #c6e8ff;
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #dff8ff;
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    .form-control:focus {
+        border-color: #00eaff;
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    }
+
+    .btn-create {
+        background: linear-gradient(90deg, #00eaff, #007bff);
+        color: #001726;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 700;
+        width: 100%;
+        border: none;
+        transition: 0.3s;
+    }
+
+    .btn-create:hover {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+</style>
+
+<div class="lottery-form-box">
+
+    <h3 class="text-info fw-bold mb-4">
+        <i class="fa-solid fa-plus-circle me-2"></i> Create New Lottery
+    </h3>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="row g-3">
+
+            <!-- Lottery Title -->
+            <div class="col-md-12">
+                <label class="form-label">Lottery Title</label>
+                <input type="text" name="title" class="form-control" placeholder="Enter lottery name" required>
+            </div>
+
+            <!-- Ticket Price -->
+            <div class="col-md-6">
+                <label class="form-label">Ticket Price (ETH)</label>
+                <input type="number" step="0.0001" name="ticket_price" class="form-control" placeholder="Ex: 0.0010" required>
+            </div>
+
+            <!-- Max Tickets -->
+            <div class="col-md-6">
+                <label class="form-label">Max Tickets</label>
+                <input type="number" name="max_tickets" class="form-control" placeholder="Ex: 1000" required>
+            </div>
+
+            <!-- Start Time -->
+            <div class="col-md-6">
+                <label class="form-label">Start Time</label>
+                <input type="datetime-local" name="start_time" class="form-control" required>
+            </div>
+
+            <!-- End Time -->
+            <div class="col-md-6">
+                <label class="form-label">End Time</label>
+                <input type="datetime-local" name="end_time" class="form-control" required>
+            </div>
+
+        </div>
+
+        <button type="submit" class="btn-create mt-4">
+            <i class="fa-solid fa-paper-plane me-2"></i> Create Lottery
+        </button>
+    </form>
+
+</div>
+
+{% endblock %}

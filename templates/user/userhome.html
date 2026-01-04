@@ -1,0 +1,87 @@
+{% extends 'user/userbase.html' %}
+
+{% block title %}User Profile - Chain Lotto{% endblock %}
+{% block page_heading %}User Profile{% endblock %}
+
+{% block content %}
+
+<style>
+  .profile-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 25px 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 18px rgba(0, 255, 255, 0.15);
+    backdrop-filter: blur(12px);
+  }
+
+  .profile-title {
+    color: #00eaff;
+    font-weight: 700;
+    font-size: 1.6rem;
+    text-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
+  }
+
+  .profile-item h5 {
+    color: #b9d8ff;
+  }
+
+  .profile-item p {
+    color: #d4e7ff;
+  }
+
+  .status-badge {
+    font-size: 0.9rem;
+    padding: 6px 12px;
+  }
+</style>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <div class="profile-card">
+
+      <h2 class="text-center profile-title mb-4">
+        <i class="fa-solid fa-user-circle me-2"></i> Profile Overview
+      </h2>
+
+      <div class="row mb-3 profile-item">
+        <div class="col-md-6">
+          <h5 class="fw-bold">Username:</h5>
+          <p>{{ user.username }}</p>
+        </div>
+        <div class="col-md-6">
+          <h5 class="fw-bold">Full Name:</h5>
+          <p>{{ user.first_name }} {{ user.last_name }}</p>
+        </div>
+      </div>
+
+      <div class="row mb-3 profile-item">
+        <div class="col-md-6">
+          <h5 class="fw-bold">Email:</h5>
+          <p>{{ user.email }}</p>
+        </div>
+        <div class="col-md-6">
+          <h5 class="fw-bold">Status:</h5>
+
+          {% if user.is_active %}
+          <span class="badge bg-success status-badge">Active</span>
+          {% else %}
+          <span class="badge bg-danger status-badge">Inactive</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row mb-3 profile-item">
+        <div class="col-md-12">
+          <h5 class="fw-bold">Last Login:</h5>
+          <p>{{ user.last_login }}</p>
+        </div>
+      </div>
+
+    </div> <!-- profile-card end -->
+
+  </div>
+</div>
+
+{% endblock %}

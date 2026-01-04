@@ -1,0 +1,122 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Minted Tickets - Chain Lotto{% endblock %}
+{% block heading %}{{ lottery.title }} — Minted Tickets{% endblock %}
+
+{% block content %}
+
+<style>
+  .tickets-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      padding: 25px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+      color: #dff8ff;
+  }
+
+  table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 12px;
+      margin-top: 15px;
+  }
+
+  thead th {
+      background: rgba(0, 255, 255, 0.18);
+      color: #00eaff;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-align: center;
+  }
+
+  tbody tr {
+      background: rgba(255, 255, 255, 0.05);
+      transition: 0.3s;
+  }
+
+  tbody tr:hover {
+      background: rgba(0, 255, 255, 0.12);
+      transform: translateY(-3px);
+  }
+
+  tbody td {
+      padding: 12px;
+      text-align: center;
+      color: #e8faff;
+  }
+
+  .status-sold {
+      background: rgba(255, 80, 80, 0.3);
+      color: #ff9a9a;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+  }
+
+  .status-available {
+      background: rgba(0, 255, 150, 0.3);
+      color: #00ffae;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+  }
+
+  .owner-text {
+      color: #bbdfff;
+      font-weight: 600;
+  }
+</style>
+
+
+<div class="tickets-box">
+
+  <h3 class="text-info fw-bold mb-3">
+    <i class="fa-solid fa-ticket me-2"></i> {{ lottery.title }} — Minted Tickets
+  </h3>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Token ID</th>
+          <th>Status</th>
+          <th>Owner</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for ticket in tickets %}
+        <tr>
+          <td>#{{ ticket.token_id }}</td>
+
+          <!-- Status Badge -->
+          <td>
+            {% if ticket.is_sold %}
+              <span class="status-sold">SOLD</span>
+            {% else %}
+              <span class="status-available">AVAILABLE</span>
+            {% endif %}
+          </td>
+
+          <!-- Owner -->
+          <td>
+            {% if ticket.owner %}
+              <span class="owner-text">{{ ticket.owner }}</span>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+
+      </tbody>
+
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}

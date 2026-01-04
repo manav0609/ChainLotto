@@ -1,0 +1,245 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Analytics - ChainLotto Admin{% endblock %}
+{% block heading %}Analytics & Reports{% endblock %}
+
+{% block content %}
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  .metric-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    color: #e6f4ff;
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.15);
+  }
+
+  .metric-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #00eaff;
+  }
+
+  .metric-title {
+    font-size: 1rem;
+    color: #bbd9ff;
+  }
+
+  .chart-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+    margin-top: 20px;
+  }
+
+  /* Glowing Data Table */
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    margin-top: 20px;
+  }
+
+  thead th {
+    background: rgba(0, 255, 255, 0.15);
+    color: #00eaff;
+    padding: 12px;
+    text-align: center;
+    border-radius: 8px;
+  }
+
+  tbody tr {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    transition: 0.3s;
+  }
+
+  tbody tr:hover {
+    background: rgba(0, 255, 255, 0.1);
+    transform: translateY(-3px);
+  }
+
+  tbody td {
+    text-align: center;
+    padding: 10px;
+    color: #dff2ff;
+  }
+</style>
+
+
+<!-- ========== METRIC CARDS ========== -->
+<div class="row g-4">
+
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-value">{{ total_lotteries }}</div>
+      <div class="metric-title">Total Lotteries</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-value">{{ total_tickets_sold }}</div>
+      <div class="metric-title">Tickets Sold</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-value">{{ total_revenue }} ETH</div>
+      <div class="metric-title">Total Revenue</div>
+    </div>
+  </div>
+
+</div>
+
+
+
+<!-- ========== CHARTS ========== -->
+
+<div class="row mt-4">
+
+  <!-- Tickets Sold Chart -->
+  <div class="col-lg-6">
+    <div class="chart-box">
+      <h5 class="text-info mb-3"><i class="fa-solid fa-chart-line me-2"></i> Tickets Sold (per Lottery)</h5>
+      <canvas id="ticketsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Lottery Status Breakdown -->
+  <div class="col-lg-6">
+    <div class="chart-box">
+      <h5 class="text-info mb-3"><i class="fa-solid fa-pie-chart me-2"></i> Lottery Status Distribution</h5>
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- Revenue Bar Chart -->
+<div class="row mt-4">
+  <div class="col-lg-12">
+    <div class="chart-box">
+      <h5 class="text-info mb-3"><i class="fa-solid fa-coins me-2"></i> Revenue (ETH) by Lottery</h5>
+      <canvas id="revenueChart"></canvas>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ========== DATA TABLE ========== -->
+<div class="chart-box mt-4">
+  <h4 class="text-info mb-3">Lottery-wise Detailed Report</h4>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Lottery</th>
+          <th>Status</th>
+          <th>Ticket Price</th>
+          <th>Tickets Sold</th>
+          <th>Revenue</th>
+          <th>Winner</th>
+          <th>Prize Paid</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for row in report %}
+        <tr>
+          <td>{{ row.title }}</td>
+          <td>{{ row.status }}</td>
+          <td>{{ row.ticket_price }}</td>
+          <td>{{ row.tickets_sold }}</td>
+          <td>{{ row.revenue }}</td>
+          <td>{{ row.winner }}</td>
+          <td>{{ row.prize_paid }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+  </div>
+</div>
+
+
+<!-- ========== CHART DATA (Django → JS) ========== -->
+<script>
+const labels = [{% for row in report %}"{{ row.title }}",{% endfor %}];
+
+const ticketsData = [{% for row in report %}{{ row.tickets_sold }},{% endfor %}];
+const revenueData = [{% for row in report %}{{ row.revenue }},{% endfor %}];
+
+// Count statuses
+const statusCounts = {
+  Active: 0, Completed: 0, Pending: 0
+};
+
+{% for row in report %}
+  statusCounts["{{ row.status }}"] = (statusCounts["{{ row.status }}"] || 0) + 1;
+{% endfor %}
+
+// 🎯 Tickets Chart
+new Chart(document.getElementById("ticketsChart"), {
+  type: 'line',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: "Tickets Sold",
+      data: ticketsData,
+      borderColor: "#00eaff",
+      backgroundColor: "rgba(0, 255, 255, 0.2)",
+      borderWidth: 2,
+      tension: 0.3,
+      fill: true
+    }]
+  },
+  options: { responsive: true }
+});
+
+// 🎯 Status Pie Chart
+new Chart(document.getElementById("statusChart"), {
+  type: 'pie',
+  data: {
+    labels: Object.keys(statusCounts),
+    datasets: [{
+      data: Object.values(statusCounts),
+      backgroundColor: [
+        "rgba(0, 255, 255, 0.6)",
+        "rgba(0, 200, 120, 0.6)",
+        "rgba(255, 200, 0, 0.6)"
+      ]
+    }]
+  },
+  options: { responsive: true }
+});
+
+// 🎯 Revenue Bar Chart
+new Chart(document.getElementById("revenueChart"), {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: "Revenue (ETH)",
+      data: revenueData,
+      backgroundColor: "rgba(0, 255, 255, 0.4)",
+      borderColor: "#00eaff",
+      borderWidth: 1
+    }]
+  },
+  options: { responsive: true }
+});
+</script>
+
+{% endblock %}

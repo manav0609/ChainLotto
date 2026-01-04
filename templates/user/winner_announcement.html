@@ -1,0 +1,87 @@
+{% extends 'user/userbase.html' %}
+{% block title %}Winner Announcement - Chain Lotto{% endblock %}
+{% block page_heading %}Winner Announcement{% endblock %}
+
+{% block content %}
+
+<style>
+  .winner-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    padding: 25px 30px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 18px rgba(0, 255, 255, 0.15);
+    color: #d9eaff;
+  }
+
+  .lottery-heading {
+    color: #00eaff;
+    text-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
+    font-weight: bold;
+  }
+
+  .winner-number {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #00eaff;
+    text-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
+  }
+
+  .winner-badge {
+    background: linear-gradient(90deg, #00ffbb, #00aaff);
+    padding: 10px 25px;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    color: #00151f;
+    font-weight: bold;
+    text-shadow: none;
+    box-shadow: 0 0 15px rgba(0, 255, 200, 0.4);
+  }
+
+  .not-winner {
+    color: #ff8b8b;
+    font-weight: 600;
+  }
+</style>
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <div class="winner-box">
+
+      <h2 class="lottery-heading text-center mb-4">
+        🎟️ {{ lottery.title }} — Winner Announcement
+      </h2>
+
+      {% if lottery.winner_ticket %}
+
+        <h4 class="text-info fw-bold">Winning Ticket</h4>
+        <p class="winner-number mb-3">#{{ lottery.winner_ticket.token_id }}</p>
+
+        {% if lottery.winner_ticket.owner == request.user %}
+          <div class="text-center mt-4">
+            <span class="winner-badge">
+              🎉 Congratulations! You are the Winner! 🎉
+            </span>
+          </div>
+        {% else %}
+
+          <p class="not-winner mt-3">
+            ❌ Better luck next time — keep playing!
+          </p>
+
+        {% endif %}
+
+      {% else %}
+        <p class="text-warning fw-bold">
+          ⏳ Winner has not been announced yet. Check back soon!
+        </p>
+      {% endif %}
+
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

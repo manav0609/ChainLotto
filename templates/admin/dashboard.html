@@ -1,0 +1,192 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Admin Dashboard - Chain Lotto{% endblock %}
+{% block heading %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  .metric-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    text-align: center;
+    color: #e7f9ff;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.15);
+    transition: 0.3s;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.25);
+  }
+
+  .metric-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #00eaff;
+  }
+
+  .metric-title {
+    color: #bbdfff;
+    font-weight: 500;
+  }
+
+  .chart-box {
+    margin-top: 25px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+  }
+</style>
+
+
+<!-- ================= KPI CARDS ================= -->
+<div class="row g-4">
+
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-value">{{ total_lotteries }}</div>
+      <div class="metric-title">Total Lotteries</div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-value">{{ active_lotteries }}</div>
+      <div class="metric-title">Active Lotteries</div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-value">{{ closed_lotteries }}</div>
+      <div class="metric-title">Closed Lotteries</div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="metric-card">
+      <div class="metric-value">{{ sold_tickets }}</div>
+      <div class="metric-title">Tickets Sold</div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ================= SECOND ROW OF METRICS ================= -->
+<div class="row g-4 mt-1">
+
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-value">{{ total_tickets }}</div>
+      <div class="metric-title">Tickets Minted</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-value">{{ eth_collected }} ETH</div>
+      <div class="metric-title">Total ETH Collected</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-value">{{ eth_paid }} ETH</div>
+      <div class="metric-title">Total ETH Paid</div>
+    </div>
+  </div>
+
+</div>
+
+
+
+<!-- ================= CHARTS ================= -->
+<div class="row mt-4">
+
+  <!-- Pie Chart -->
+  <div class="col-lg-4">
+    <div class="chart-box">
+      <h5 class="text-info"><i class="fa-solid fa-chart-pie me-2"></i>Lottery Breakdown</h5>
+      <canvas id="lotteryPie"></canvas>
+    </div>
+  </div>
+
+  <!-- Bar Chart -->
+  <div class="col-lg-4">
+    <div class="chart-box">
+      <h5 class="text-info"><i class="fa-solid fa-bars-progress me-2"></i>Tickets Overview</h5>
+      <canvas id="ticketsBar"></canvas>
+    </div>
+  </div>
+
+  <!-- Line Chart -->
+  <div class="col-lg-4">
+    <div class="chart-box">
+      <h5 class="text-info"><i class="fa-solid fa-chart-line me-2"></i>ETH Flow</h5>
+      <canvas id="ethLine"></canvas>
+    </div>
+  </div>
+
+</div>
+
+
+
+<!-- ================= CHART JS ================= -->
+<script>
+  /* Pie Chart: Lottery Status */
+  new Chart(document.getElementById("lotteryPie"), {
+    type: "pie",
+    data: {
+      labels: ["Active", "Closed"],
+      datasets: [{
+        data: [{{ active_lotteries }}, {{ closed_lotteries }}],
+        backgroundColor: [
+          "rgba(0,255,200,0.7)",
+          "rgba(255,80,80,0.7)"
+        ]
+      }]
+    }
+  });
+
+  /* Bar Chart: Tickets Sold vs Minted */
+  new Chart(document.getElementById("ticketsBar"), {
+    type: "bar",
+    data: {
+      labels: ["Minted", "Sold"],
+      datasets: [{
+        label: "Tickets",
+        data: [{{ total_tickets }}, {{ sold_tickets }}],
+        backgroundColor: "rgba(0,255,255,0.4)",
+        borderColor: "#00eaff",
+        borderWidth: 2
+      }]
+    }
+  });
+
+  /* Line Chart: ETH Flow */
+  new Chart(document.getElementById("ethLine"), {
+    type: "line",
+    data: {
+      labels: ["Collected", "Paid"],
+      datasets: [{
+        label: "ETH",
+        data: [{{ eth_collected }}, {{ eth_paid }}],
+        borderColor: "#00eaff",
+        backgroundColor: "rgba(0,255,255,0.2)",
+        borderWidth: 2,
+        tension: 0.4
+      }]
+    }
+  });
+</script>
+
+{% endblock %}

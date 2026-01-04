@@ -1,0 +1,133 @@
+{% extends 'user/userbase.html' %}
+{% block title %}Active Lotteries - Chain Lotto{% endblock %}
+{% block page_heading %}Active Lotteries{% endblock %}
+
+{% block content %}
+
+<style>
+  .lottery-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    padding: 30px;
+    backdrop-filter: blur(12px);
+    color: #eaf6ff;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+  }
+
+  thead th {
+    background: rgba(0, 255, 255, 0.15);
+    color: #00eaff;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    transition: 0.3s;
+  }
+
+  tbody tr:hover {
+    background: rgba(0, 255, 255, 0.1);
+    transform: translateY(-3px);
+  }
+
+  tbody td {
+    padding: 12px;
+    text-align: center;
+    color: #dff2ff;
+  }
+
+  .btn-buy {
+    background: linear-gradient(90deg, #00eaff, #007bff);
+    border: none;
+    padding: 8px 18px;
+    border-radius: 10px;
+    color: #001426;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s;
+  }
+
+  .btn-buy:hover {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+
+  .sold-out {
+    color: #ff6b6b;
+    font-weight: 700;
+  }
+
+  .slots {
+    color: #00ffbf;
+    font-weight: 700;
+  }
+</style>
+
+
+<div class="lottery-box">
+
+  <h3 class="text-info fw-bold mb-4">
+    <i class="fa-solid fa-dice me-2"></i> Active Lotteries
+  </h3>
+
+  {% if lotteries %}
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Ticket Price</th>
+          <th>Available</th>
+          <th>Ends At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in lotteries %}
+        <tr>
+          <td>{{ item.lottery.title }}</td>
+
+          <td class="text-info fw-bold">{{ item.lottery.ticket_price }} ETH</td>
+
+          <td class="slots">
+            {{ item.available }} / {{ item.total }}
+          </td>
+
+          <td>{{ item.lottery.end_time }}</td>
+
+          <td>
+            {% if item.available > 0 %}
+              <a href="{% url 'buy_ticket' item.lottery.id %}" class="btn-buy">
+                Buy Ticket
+              </a>
+            {% else %}
+              <span class="sold-out">Sold Out</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+  </div>
+
+  {% else %}
+    <p class="text-warning fw-bold">No active lotteries right now.</p>
+  {% endif %}
+
+</div>
+
+{% endblock %}

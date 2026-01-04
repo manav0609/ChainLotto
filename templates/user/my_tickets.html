@@ -1,0 +1,131 @@
+{% extends 'user/userbase.html' %}
+{% block title %}My Tickets - Chain Lotto{% endblock %}
+{% block page_heading %}My Lottery Tickets{% endblock %}
+
+{% block content %}
+
+<style>
+  .tickets-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    padding: 25px 30px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+  }
+
+  thead th {
+    background: rgba(0, 255, 255, 0.15);
+    color: #00eaff;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    transition: 0.3s;
+  }
+
+  tbody tr:hover {
+    transform: translateY(-3px);
+    background: rgba(0, 255, 255, 0.1);
+  }
+
+  tbody td {
+    padding: 12px;
+    color: #e7f4ff;
+    text-align: center;
+  }
+
+  .status-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .btn-view {
+    background: linear-gradient(90deg, #00eaff, #007bff);
+    color: #00151f;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .btn-view:hover {
+    opacity: 0.8;
+  }
+</style>
+
+
+<div class="tickets-box">
+
+  <h3 class="text-info mb-4 fw-bold">
+    <i class="fa-solid fa-ticket me-2"></i> My Lottery Tickets
+  </h3>
+
+  {% if tickets %}
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Lottery</th>
+          <th>Ticket #</th>
+          <th>Status</th>
+          <th>Winner</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for ticket in tickets %}
+        <tr>
+          <td>{{ ticket.lottery.title }}</td>
+
+          <td class="fw-bold text-info">
+            #{{ ticket.token_id }}
+          </td>
+
+          <td>
+            {% if ticket.lottery.status == "Completed" %}
+              <span class="status-badge bg-success">Completed</span>
+            {% elif ticket.lottery.status == "Active" %}
+              <span class="status-badge bg-warning text-dark">Active</span>
+            {% else %}
+              <span class="status-badge bg-secondary">Pending</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if ticket.lottery.winner_ticket %}
+              <a href="{% url 'winner_announcement' ticket.lottery.id %}" class="btn-view">
+                View Winner
+              </a>
+            {% else %}
+              <span class="text-warning">Not Announced</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+  </div>
+
+  {% else %}
+    <p class="text-warning fw-bold">You have not purchased any tickets yet.</p>
+  {% endif %}
+
+</div>
+
+{% endblock %}

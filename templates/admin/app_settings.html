@@ -1,0 +1,134 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}App Settings - ChainLotto Admin{% endblock %}
+{% block heading %}Application Settings{% endblock %}
+
+{% block content %}
+
+<style>
+    .settings-box {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(0, 255, 255, 0.2);
+        border-radius: 15px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.15);
+        color: #e6f4ff;
+        max-width: 700px;
+        margin: auto;
+    }
+
+    .settings-box h3 {
+        color: #00eaff;
+        font-weight: 700;
+        text-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #bbd9ff;
+    }
+
+    .form-control,
+    .form-select {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #e7f6ff;
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #00eaff;
+        box-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+    }
+
+    .form-check-input {
+        background-color: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .form-check-input:checked {
+        background-color: #00eaff;
+        border-color: #00eaff;
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+    }
+
+    .btn-save {
+        background: linear-gradient(90deg, #00eaff, #007bff);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 700;
+        color: #001724;
+        transition: 0.3s;
+        width: 100%;
+    }
+
+    .btn-save:hover {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+</style>
+
+
+<div class="settings-box">
+
+    <h3><i class="fa-solid fa-sliders me-2"></i> Application Settings</h3>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Platform Fee -->
+        <div class="mb-3">
+            <label class="form-label">Platform Fee (%)</label>
+            <input type="number" step="0.01" name="platform_fee_percent"
+                   value="{{ settings.platform_fee_percent }}"
+                   class="form-control">
+        </div>
+
+        <!-- Max Tickets per User -->
+        <div class="mb-3">
+            <label class="form-label">Max Tickets Per User</label>
+            <input type="number" name="max_tickets_per_user"
+                   value="{{ settings.max_tickets_per_user }}"
+                   class="form-control">
+        </div>
+
+        <!-- Lottery Enabled Toggle -->
+        <div class="form-check mb-3">
+            <input type="checkbox"
+                   class="form-check-input"
+                   name="lottery_enabled"
+                   id="lottery-enabled"
+                   {% if settings.lottery_enabled %}checked{% endif %}>
+            <label class="form-check-label" for="lottery-enabled">
+                Lottery System Enabled
+            </label>
+        </div>
+
+        <!-- Randomness Mode -->
+        <div class="mb-4">
+            <label class="form-label">Randomness Mode</label>
+            <select name="randomness_mode" class="form-select">
+                <option value="SYSTEM"
+                    {% if settings.randomness_mode == "SYSTEM" %}selected{% endif %}>
+                    System (Current)
+                </option>
+                <option value="CHAINLINK" disabled>
+                    Chainlink VRF (Coming Soon)
+                </option>
+            </select>
+        </div>
+
+        <!-- Save Button -->
+        <button type="submit" class="btn-save">
+            <i class="fa-solid fa-floppy-disk me-2"></i> Save Settings
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
